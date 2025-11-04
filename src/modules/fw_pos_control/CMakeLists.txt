@@ -30,21 +30,24 @@
 # POSSIBILITY OF SUCH DAMAGE.
 #
 ############################################################################
+# Add subdirectories for dependent PX4 modules
+# These modules (launchdetection and runway_takeoff) are built first
+# so that this module (fw_pos_control) can link against them later.
 
 add_subdirectory(launchdetection)
 add_subdirectory(runway_takeoff)
 
 px4_add_module(
-	MODULE modules__fw_pos_control
-	MAIN fw_pos_control
-	SRCS
+	MODULE modules__fw_pos_control   # Namespace path for the module
+	MAIN fw_pos_control              # The main executable entry point name
+	SRCS                             # Source files to compile
 		FixedwingPositionControl.cpp
 		FixedwingPositionControl.hpp
-	DEPENDS
-		launchdetection
-		npfg
-		runway_takeoff
-		SlewRate
-		tecs
-		motion_planning
-	)
+	DEPENDS                          # Other PX4 modules/libraries this depends on
+		launchdetection               # Handles takeoff detection
+		npfg                          # Nonlinear Path Following Guidance
+		runway_takeoff                # Logic for runway-assisted takeoff
+		SlewRate                      # Utility for rate limiting
+		tecs                          # Total Energy Control System (altitude & speed)
+		motion_planning               # Trajectory planning utilities
+)
